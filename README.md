@@ -72,3 +72,23 @@ The repository has no lockfile, so the install command is `npm install`.
 | Shelf and label tests | `npm test` |
 
 `npm test` covers how bottles are grouped on a shelf, the short drinking-window line, that a label only repeats the wine's own name and year, and that a visit does not write example bottles into `localStorage`.
+
+## Konfiguration og kendte problemer
+
+Al konfiguration ligger i miljøvariabler. Kopiér `.env.example` til `.env.local` lokalt, og sæt de samme variabler i hostens indstillinger i produktion. Ingen nøgler skal committes, og ingen af dem må have `NEXT_PUBLIC_` som præfiks.
+
+| Variabel | Påkrævet | Bruges til |
+| :--- | :--- | :--- |
+| `WINEAPI_API_KEY` | Nej | Katalogsøgning og genkendelse af vin via WineAPI. Uden nøglen kan flasker stadig tastes ind i hånden. |
+| `GEMINI_API_KEY` | Nej | Læser etiketfoto via Gemini. Tom værdi skjuler funktionen. Brug kun den gratis tier. |
+| `GEMINI_MODEL` | Nej | Model til etiketlæsning. Standard er `gemini-3.5-flash-lite`. |
+| `GRAPEMINDS_API_KEY` | Nej | Drikkevinduer fra GrapeMinds, kun på serveren. Tom værdi springer GrapeMinds over. |
+
+Serverruterne ligger i `src/app/api/` (`search-wine`, `identify-wine`, `wine-detail`, `gemini-label`, `grapeminds-window`, `scanner-options`). Selve vinskabet gemmes kun i browserens `localStorage`.
+
+Kendte problemer:
+
+- Der er ingen konto og ingen synkronisering. Ryddes websitedata, eller åbnes appen i en anden browser, er skabet tomt.
+- Der er ingen service worker, så appen skal kunne hente siden, før den åbner.
+- Repoet har ingen lockfile, så installerede versioner kan afvige mellem maskiner.
+- En ændring af en miljøvariabel hos hosten kræver en ny deployment, før produktion bruger den.
